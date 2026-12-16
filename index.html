@@ -123,6 +123,14 @@ section + section{border-top:1px solid var(--line)}
 .logos small{font-size:.8rem;color:var(--muted);line-height:1.3;text-align:center}
 
 
+/* publicaciones */
+.pubs-year{font-family:"Source Serif 4",serif;font-size:1.15rem;color:var(--accent);margin:32px 0 10px}
+.pubs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pubs li{padding-left:14px;border-left:2px solid var(--line);font-size:.95rem;color:var(--muted)}
+.pubs .t{color:var(--ink);font-weight:600}
+.pubs .k{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:8px}
+.pubs[hidden],.pubs-year[hidden]{display:none}
+
 footer{padding:40px 0 56px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
 
 /* lightbox */
@@ -141,6 +149,7 @@ dialog button{position:fixed;top:14px;right:18px;font-size:2rem;line-height:1;ba
     <ul>
       <li><a href="#grupo">El grupo</a></li>
       <li><a href="#lineas">Líneas</a></li>
+      <li><a href="#publicaciones">Publicaciones</a></li>
       <li><a href="#novedades">Novedades</a></li>
       <li><a href="#integrantes">Integrantes</a></li>
     </ul>
@@ -261,6 +270,22 @@ dialog button{position:fixed;top:14px;right:18px;font-size:2rem;line-height:1;ba
   </div>
 </section>
 
+<section id="publicaciones">
+  <div class="wrap">
+    <div class="areas-head">
+      <div>
+        <h2>Publicaciones</h2>
+      </div>
+      <div class="filters" id="pub-filters" role="group" aria-label="Filtrar por tipo">
+        <button aria-pressed="true" data-f="all">Todas</button>
+        <button aria-pressed="false" data-f="revista">Revistas</button>
+        <button aria-pressed="false" data-f="libro">Libros y capítulos</button>
+        <button aria-pressed="false" data-f="congreso">Congresos</button>
+      </div>
+    </div>
+    <div id="pubs"></div>
+  </div>
+</section>
 
 <section id="novedades">
   <div class="wrap">
@@ -328,6 +353,99 @@ document.getElementById("news").innerHTML=novedades.length
   ? novedades.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(n=>`<article class="news-item"><time datetime="${n.fecha}">${fmt(n.fecha)}</time><div><h3>${esc(n.titulo)}</h3>${n.texto?`<p>${esc(n.texto)}</p>`:""}${n.enlace?`<p><a href="${esc(n.enlace)}" target="_blank" rel="noopener">Ver más</a></p>`:""}</div></article>`).join("")
   : '<div class="news-empty">No hay novedades registradas.</div>';
 
+// Publicaciones (fuente: CV SIGEVA). k: revista | libro | capitulo | congreso
+const publicaciones=[
+  {y:2026,k:"revista",a:"Franco L. G., Escobar Robledo L. A., Wainschenker R., Bayès de Luna A., Curti H., Massa J. M.",t:"Polynomial Characterization Clustering Method for Bayès Syndrome Detection",v:"International Journal of Online and Biomedical Engineering (iJOE), 22(3)"},
+  {y:2026,k:"revista",a:"Amaya G., Tristán P., Massa J.",t:"Identifying winter atmospheric patterns in the Central Valley of Chile (O’Higgins Region) using FAUM, K-means, and a hybrid clustering approach",v:"Atmósfera, Centro de Ciencias de la Atmósfera, UNAM"},
+  {y:2026,k:"revista",a:"Sala Crist A., Santiago M., Velazquez D., Massa J., Marcazzó J.",t:"Optically stimulated luminescence of sintered SrB4O7 pellets",v:"Journal of Luminescence, vol. 300, 166, Elsevier"},
+  {y:2026,k:"congreso",a:"Romano M., Massa J.",t:"Principal Component Analysis and Machine Learning Techniques for Osteoporosis Risk Characterization",v:"Congreso Argentino de Informática y Salud 2026, La Plata, Argentina"},
+  {y:2026,k:"congreso",a:"Ferrero M., Gonzalez M., Fuertes García J., Massa J. M.",t:"Deep Learning-Based Segmentation of the Lumbar Spine in DXA Images for Osteoporosis Assessment",v:"21st Conference of the Spanish Association for Artificial Intelligence (CAEPIA 2026)"},
+  {y:2026,k:"congreso",a:"Doorn J., Ridao M., Massa J.",t:"Incorporación de los Modelos del Lenguaje en la Enseñanza de la Construcción de Compiladores",v:"1er Congreso Latinoamericano de Cultura Popular y Pensamiento Situado, UNTREF, Argentina"},
+  {y:2025,k:"revista",a:"Gonzalez M., Fuertes García J., Zanchetta B., Abdala R., Massa J.",t:"Comparison of Resampling Methods and Radiomic Machine Learning Classifiers for Predicting Bone Quality Using Dual-Energy X-Ray Absorptiometry",v:"Diagnostics, 15(175), 1–16, MDPI"},
+  {y:2025,k:"congreso",a:"Sala Crist A., Santiago M., Massa J., Marcazzó J.",t:"Fabricación y caracterización de pastillas de SrB4O7 con interés en dosimetría",v:"110º Reunión de la Asociación Física Argentina, La Plata, Argentina"},
+  {y:2025,k:"congreso",a:"Bianchi C., Benavente M., Mozo A., Mozo F., Massa J.",t:"Innovación tecnológica para la enseñanza del reflejo fotopupilar en fisiología del sistema nervioso",v:"XXI Congreso Chileno de Medicina Veterinaria (AFEVET 2025), Santiago, Chile"},
+  {y:2024,k:"revista",a:"Gonzalez M., Fuertes García J., Lucena López M., Abdala R., Massa J.",t:"Bone Quality Classification of Dual Energy X-ray Absorptiometry Images Using Convolutional Neural Network Models",v:"International Journal of Advanced Computer Science and Applications, 15(6), 1554–1560"},
+  {y:2024,k:"libro",a:"Massa J., Doorn J.",t:"Closures: Semántica y Pragmática",v:"Editorial UNICEN, Tandil. ISBN 978-987-4901-35-4"},
+  {y:2024,k:"congreso",a:"Massa J., Leonardi C., Mauco V.",t:"Explorando la enseñanza de conceptos de programación utilizando diferentes lenguajes de programación",v:"Jornadas Argentinas de Didáctica de las Ciencias de la Computación (JADICC), Córdoba, Argentina"},
+  {y:2024,k:"congreso",a:"Passinato T., Zaracho J., Gabilondo D., Ponce M., Rocha P., Vega T., Carrillo C., Franco L., Massa J.",t:"Detección y extracción de la onda P del ECG: Filtros",v:"X Jornadas de Ingeniería en Sistemas de Información, UTN, Campana, Argentina"},
+  {y:2024,k:"congreso",a:"Passinato T., Zaracho J., Pincel M., Gabilondo D., Franco L., Massa J.",t:"Análisis de Filtros de Reducción de Ruidos sobre la Detección de la Onda P del ECG",v:"Congreso Nacional de Ingeniería Informática / Sistemas de Información (CONAIISI), Catamarca, Argentina"},
+  {y:2024,k:"congreso",a:"Gonzalez M., Fuertes García J., Lucena López M., Abdala R., Massa J.",t:"Bone Quality Classification of Dual Energy X-ray Absorptiometry Images Using Convolutional Neural Network Models",v:"Andaluz.IA, Universidad de Jaén, España"},
+  {y:2023,k:"revista",a:"Martinez N., Fernandez Y., Machello S., Molina P., Massa J., Santiago M.",t:"Technical note: Angular dependence in fiber optic dosimetry using YVO4:Eu3+",v:"Medical Physics, AAPM"},
+  {y:2023,k:"revista",a:"Menchón M., Talavera E., Massa J., Radeva P.",t:"Behavioural patterns discovery for lifestyle analysis from egocentric photo-streams",v:"Pervasive and Mobile Computing, Elsevier"},
+  {y:2023,k:"congreso",a:"Franco L., Escobar L., Wainschenker R., Bayès de Luna A., Massa J.",t:"Hierarchical Clustering Method for Bayès Syndrome Detection",v:"21st LACCEI International Multi-Conference for Engineering, Education and Technology, Buenos Aires, Argentina"},
+  {y:2022,k:"congreso",a:"Franco L., Escobar L., Massa J., Bayès de Luna A.",t:"Augmentation and Clustering of P-Wave for Bayès Syndrome Detection",v:"Congreso Nacional de Ingeniería Informática y Sistemas de Información, Concepción del Uruguay, Argentina"},
+  {y:2022,k:"congreso",a:"Gonzalez M., Abdala R., Sesta M., Zanchetta B., Massa J.",t:"Classification of DXA samples into TBS ranges using machine learning and pyradiomics",v:"American Society for Bone and Mineral Research Annual Meeting, Texas, EE. UU."},
+  {y:2022,k:"congreso",a:"Abdala R., Gonzalez M., Sesta M., Zanchetta B., Massa J.",t:"Aplicación de técnicas de aprendizaje automático y Pyradiomics para la clasificación de muestras de DXA",v:"5to Congreso Argentino de Osteología AAOMM-SAO, Buenos Aires, Argentina"},
+  {y:2021,k:"congreso",a:"Gonzalez M., Massa J., De Martino N.",t:"Bone quality classification in DXA images using pyradiomics and machine learning",v:"17th International Symposium on Medical Information Processing and Analysis (SIPAIM), Bogotá, Colombia"},
+  {y:2021,k:"congreso",a:"Menchón M., Massa J., Golimstok A.",t:"Gaze Tracking for Cognitive Rehabilitation",v:"VIII Congreso de Matemática Aplicada, Computacional e Industrial (MACI 2021), La Plata, Argentina"},
+  {y:2021,k:"congreso",a:"Gonzalez M., Massa J., De Martino N.",t:"Clasificación de la Calidad Ósea en Imágenes de DXA utilizando Machine Learning",v:"VIII Congreso de Matemática Aplicada, Computacional e Industrial (MACI 2021), La Plata, Argentina"},
+  {y:2021,k:"congreso",a:"Franco L., Escobar L., Bayès de Luna A., Massa J.",t:"Clustering of derivative and integrative p-wave features for Bayès Syndrome detection",v:"17th International Symposium on Medical Information Processing and Analysis (SIPAIM), Bogotá, Colombia"},
+  {y:2021,k:"congreso",a:"Franco L., Escobar L., Bayès de Luna A., Massa J.",t:"P-Wave Data Augmentation for Bayès Syndrome Detection",v:"Congreso Argentino de Informática y Salud, 50º JAIIO, SADIO"},
+  {y:2021,k:"congreso",a:"Carbonari G., Valenzuela L., Massa J.",t:"Detección de Camptocormia con Medición Postural",v:"VIII Congreso de Matemática Aplicada, Computacional e Industrial (MACI 2021), La Plata, Argentina"},
+  {y:2021,k:"congreso",a:"Herrera M., Herrera J. M., Massa J., Aguilar J., Bianchi C.",t:"¿La inmunomodulación afecta la concentración de colágeno de endometrio de yeguas susceptibles a endometritis?",v:"VI Jornadas Internacionales INITRA, UBA, Buenos Aires, Argentina"},
+  {y:2020,k:"congreso",a:"Gonzalez M., Gilhaus L., Massa J., Caselli E., De Martino N.",t:"Texture methods for Trabecular Bone Characterization in DXA Images",v:"XXII Congreso Argentino de Bioingeniería, San Miguel de Tucumán, Argentina"},
+  {y:2020,k:"congreso",a:"Aranda G., Rago M., Tylnik C., Fantasía J., Ferreyra M., Santiago M., Massa J., del Fresno M., Escobar P.",t:"Uso de GNU Health para un Sistema de Gestión en Cooperativas de Salud",v:"CAIS 2020, Congreso Argentino de Informática y Salud, 49 JAIIO"},
+  {y:2020,k:"congreso",a:"Menchón M., Talavera E., Massa J., Radeva P.",t:"Behavioural pattern discovery from collections of egocentric photo-streams",v:"8th International Workshop on Assistive Computer Vision and Robotics, ECCV 2020"},
+  {y:2020,k:"congreso",a:"Franco L., Escobar L., Massa J., Bayès de Luna A.",t:"P-Wave Clustering Methods for Bayès Syndrome Detection",v:"8vo Congreso Nacional de Ingeniería Informática / Sistemas de Información, San Francisco, Argentina"},
+  {y:2018,k:"congreso",a:"Franco L., Escobar L., Bayès de Luna A., Massa J.",t:"Digitalización de imágenes de ECG para la detección del síndrome de Bayès",v:"XXIV Congreso Argentino de Ciencias de la Computación (CACIC), La Plata, Argentina"},
+  {y:2018,k:"congreso",a:"del Fresno M., Aranda G., Rago M., Tylnik C., Fantasía J., Ferreyra M., Santiago M., Massa J.",t:"Análisis y desarrollo de un proceso de implementación de un Sistema de Gestión en Cooperativas de Salud a partir de tecnología GNU-Health",v:"VI Congreso Nacional de Ingeniería en Informática / Sistemas de Información, La Matanza, Argentina"},
+  {y:2018,k:"congreso",a:"Martinez N., Fernandez Y., Santiago M., Molina P., Massa J., Marcazzó J.",t:"MC study of size effects and angular response of fiberoptic scintillator detectors for radiation therapy",v:"14th International Symposium on Radiation Physics, Córdoba, Argentina"},
+  {y:2018,k:"congreso",a:"Menchón M., Fujii D., Rizzalli A., Beltracchi R., Bordacahar G., Casalini B., Massa J.",t:"Comparison of Deep Learning cell counting alternatives in Multispectral High Resolution Fluorescence images",v:"Machine Learning Summer School, Universidad Di Tella, Buenos Aires, Argentina"},
+  {y:2018,k:"congreso",a:"Herrera M., Herrera J. M., Massa J., Aguilar J., Fumuso E.",t:"Colágeno periglandular en endometrio de yeguas susceptibles y resistentes a endometritis",v:"XIX Congreso de Ciencias Morfológicas, La Plata, Argentina"},
+  {y:2017,k:"congreso",a:"Martinez N., Fernandez Y., Machello S., Santiago M., Molina P., Cravero W., Massa J.",t:"Study of angular dependence in Fiber Optic Dosimetry by Monte Carlo simulations",v:"Latin-American Symposium on Nuclear Physics and Applications, La Habana, Cuba"},
+  {y:2016,k:"congreso",a:"Marone J., Balocco S., Bolaños, Massa J., Radeva P.",t:"Learning the Lumen Border using a Convolutional Neural Networks classifier",v:"CVII-STENT Workshop, MICCAI 2016, Atenas, Grecia"},
+  {y:2016,k:"congreso",a:"Menchón M., Massa J., Marone J.",t:"YART: Una herramienta interactiva para rehabilitación cognitiva",v:"Anales de las 45 JAIIO, SADIO, Buenos Aires, Argentina"},
+  {y:2016,k:"congreso",a:"Diaz A., Claret G., Gabiola A., Calandra L., Massa J., Cabrera Fisher E.",t:"Valores de referencia del espesor íntima-media carotídeo en sujetos sanos de una población urbana-rural de la República Argentina. Estudio basado en población",v:"Congreso Argentino de Hipertensión Arterial, Buenos Aires, Argentina"},
+  {y:2015,k:"congreso",a:"Escobar P., del Fresno M., Massa J., Formica M.",t:"XML Markup for maintenance management of critical care medical devices",v:"Congreso Argentino de Informática y Salud, Rosario, Argentina"},
+  {y:2014,k:"congreso",a:"Arguiñarena E., del Fresno M., Massa J., Escobar P.",t:"Visualización de imágenes médicas de alta resolución mediante una aplicación zero footprint",v:"CONAIISI, San Luis, Argentina"},
+  {y:2014,k:"congreso",a:"Caselli A., Alzuagaray S., Alvarez G., Massa J.",t:"Custodios del Territorio: Ciencia y comunidad en la conservación de humedales de Argentina",v:"Jornada de Extensión del Mercosur, UNICEN, Tandil, Argentina"},
+  {y:2013,k:"revista",a:"Escobar P., Formica M., Massa J. M., Arguiñarena E.",t:"Secure reporting features for a low cost multiparametric PC-based patient simulator",v:"Journal of Physics: Conference Series, 477(1), 1–12, IOP Publishing"},
+  {y:2013,k:"revista",a:"Gervasoni L., Maggiori E., Massa J., Wainschenker R.",t:"A technique to detect cracks in microscopic images of metal surfaces",v:"Mecánica Computacional, vol. XXXI(1), 3971"},
+  {y:2013,k:"congreso",a:"Perino E., Furlong O., D’Amato J., Massa J.",t:"Segmentación de Imágenes Médicas Orientado al Cálculo de Dosis de Radioterapia por el método de Monte Carlo",v:"Latin American Symposium on High Performance Computing, Mendoza, Argentina"},
+  {y:2013,k:"congreso",a:"Alvarez G., Massa J., Caselli A.",t:"Desarrollo de aplicaciones informáticas portátiles para conteos de poblaciones silvestres, particularmente aves acuáticas",v:"XV Reunión Argentina de Ornitología, Santa Rosa, Argentina"},
+  {y:2012,k:"congreso",a:"Arguiñarena E., del Fresno M., Escobar P., Massa J.",t:"DcmView4j: una plataforma para procesamiento y visualización de imágenes médicas",v:"3º Congreso Argentino de Informática y Salud, La Plata, Argentina"},
+  {y:2012,k:"congreso",a:"Orlando I., Manterola H., del Fresno M., Massa J.",t:"Segmentación y caracterización de volúmenes en imágenes médicas tridimensionales",v:"41º Jornadas Argentinas de Informática e Investigación Operativa, La Plata, Argentina"},
+  {y:2012,k:"congreso",a:"Perino E., Massa J., D’Amato J., Furlong O.",t:"Segmentación de imágenes médicas orientado al cálculo de dosis por el método de Monte Carlo",v:"Congreso de la Asociación Física Argentina, Río Cuarto, Argentina"},
+  {y:2012,k:"congreso",a:"Alvarez G., Caselli A., Massa J., Santiago M.",t:"Herramientas informáticas para facilitar el conteo georreferenciado de aves acuáticas",v:"Reunión Argentina de Ecología (RAE 2012), Luján, Argentina"},
+  {y:2011,k:"congreso",a:"Alvarez M. J., Tristán P., Massa J., Wainschenker R.",t:"Clasificación Automática de Cubiertas Terrestres en Imágenes Satelitales",v:"XVII Congreso Argentino de Ciencias de la Computación, La Plata, Argentina"},
+  {y:2011,k:"congreso",a:"Massa J., Escobar P., del Fresno M., Santiago M.",t:"Segmentación y Caracterización en imágenes termográficas para diagnóstico de lesiones mamarias",v:"Congreso Argentino de Bioingeniería SABI 2011, Mar del Plata, Argentina"},
+  {y:2011,k:"congreso",a:"Rodeker B., Massa J., del Fresno M., Escobar P.",t:"Aplicación de tecnologías móviles a la prevención de enfermedades",v:"Congreso Argentino de Informática y Salud, Córdoba, Argentina"},
+  {y:2011,k:"congreso",a:"Ferrante E., del Fresno M., Escobar P., Massa J.",t:"Segmentación de MRI aplicada al análisis de evolución de tumores en series temporalmente espaciadas",v:"Congreso Argentino de Informática y Salud, 40º JAIIO, Córdoba, Argentina"},
+  {y:2011,k:"congreso",a:"Doglioli L., Krause M., Massa J., Escobar P.",t:"Herramienta de procesamiento de imágenes térmicas para asistencia al diagnóstico médico",v:"4ª Escuela y Workshop de Ciencias de las Imágenes, Buenos Aires, Argentina"},
+  {y:2011,k:"congreso",a:"Massa J., Wainschenker R., Doorn J.",t:"Optimización del cálculo por Monte Carlo de la Dosis en Radioterapia: Producción de Pares",v:"Congreso Argentino de Bioingeniería SABI 2011, Mar del Plata, Argentina"},
+  {y:2011,k:"congreso",a:"Escobar P., Santiago M., del Fresno M., Massa J.",t:"IOPIT: A fast way for large DICOM files transmission over internet",v:"Med-e-Tel 2011, Luxemburgo"},
+  {y:2010,k:"capitulo",a:"Pecelis M., Massa J., Favro Velo L., Caselli E., Dössel O., Schlegel W.",t:"Classification of trabecular patterns in the proximal femur using the vector representation algorithm: its correlation to the degree of osteoporosis",v:"World Congress on Medical Physics and Biomedical Engineering 2009, Munich. Springer, 1022–1024"},
+  {y:2010,k:"congreso",a:"Massa J., Doorn J., Wainschenker R.",t:"Low-Coupled Parallel Strategy for Monte Carlo Radiation Dose Calculation",v:"32nd Annual International IEEE EMBS Conference, EE. UU."},
+  {y:2010,k:"congreso",a:"Arguiñarena E., Escobar P., Massa J., del Fresno M., Macchi J.",t:"Dcm-Ar: A fast Flash-based Web-PACS viewer for displaying large DICOM images",v:"32nd Annual International IEEE EMBS Conference, EE. UU."},
+  {y:2010,k:"congreso",a:"Iglesias A., Saleres A., Vogel W., Massa J., Tristán P., Santiago M.",t:"Técnicas de segmentación semi-automática en imágenes para diagnóstico de osteoporosis",v:"XII Workshop de Investigadores en Ciencias de la Computación, El Calafate, Argentina"},
+  {y:2010,k:"congreso",a:"Rodeker B., Massa J., Escobar P.",t:"Guías de desarrollo para la construcción de un sistema de monitoreo Web de pacientes",v:"CAIS 2010, Congreso Argentino de Informática y Salud, Buenos Aires, Argentina"},
+  {y:2010,k:"congreso",a:"Escobar P., Santiago M., del Fresno M., Massa J.",t:"Integrating Mobile Data with GIS for Strategic Diseases Control in Public Health",v:"Med-e-Tel 2010, Luxemburgo"},
+  {y:2009,k:"revista",a:"Escobar P. P., Santiago M., del Fresno M., Massa J.",t:"Mobile solutions for healthcare delivery in Argentina",v:"Global Telemedicine and eHealth Updates: Knowledge Resources, vol. 2, 454–457"},
+  {y:2009,k:"congreso",a:"D’Amato J., Tristán P., Mayorano F., Massa J., Rubiales A.",t:"Migrating multiespectral image processing to the GPU",v:"High Performance Computing Symposium, Mar del Plata, Argentina"},
+  {y:2009,k:"congreso",a:"Escobar P., Santiago M., Massa J., del Fresno M.",t:"Procesos de digitalización escalonada en servicios de radiodiagnóstico de hospitales públicos",v:"9º Simposio de Informática en Salud, Mar del Plata, Argentina"},
+  {y:2009,k:"congreso",a:"Massa J., Doorn J., Wainschenker R., Santiago M.",t:"Importancia de la Paralelización en la estimación de Dosis en Radioterapia",v:"Jornadas de Vinculación Universidad-Industria, Mar del Plata, Argentina"},
+  {y:2009,k:"congreso",a:"Arguiñarena E., del Fresno M., Escobar P., Massa J., Caselli E., Santiago M.",t:"Una solución de bajo costo para la digitalización de centros radiológicos de pequeña/mediana escala",v:"Congreso Argentino de Bioingeniería, Rosario, Argentina"},
+  {y:2009,k:"congreso",a:"Massa J., Doorn J., Wainschenker R.",t:"Una implementación de paralelización del cálculo de dosis absorbida en radioterapia",v:"Congreso Argentino de Bioingeniería, Rosario, Argentina"},
+  {y:2009,k:"congreso",a:"Santiago M., del Fresno M., Massa J., Escobar P., Pecelis M., Favro Velo L., Caselli E.",t:"Análisis de radiografías de fémur mediante transformada Wavelet para la detección temprana de la Osteoporosis",v:"Congreso Argentino de Bioingeniería, Córdoba, Argentina"},
+  {y:2008,k:"congreso",a:"Escobar P., del Fresno M., Massa J., Santiago M.",t:"Aplicaciones telemédicas inteligentes basadas en telefonía móvil",v:"Simposio de Informática en Salud, La Plata, Argentina"},
+  {y:2007,k:"revista",a:"Massa J., Wainschenker R., Doorn J., Caselli E.",t:"Time improvement of photoelectric effect calculation for absorbed dose estimation",v:"Journal of Physics: Conference Series, vol. 90, 1–7, IOP Publishing"},
+];
+const kLabel={revista:"Revista",libro:"Libro",capitulo:"Capítulo de libro",congreso:"Congreso"};
+const kOrden={revista:0,libro:1,capitulo:2,congreso:3};
+const kGrupo=k=>k==="capitulo"?"libro":k;
+function renderPubs(f){
+  const lista=publicaciones.filter(p=>f==="all"||kGrupo(p.k)===f)
+    .sort((a,b)=>b.y-a.y||kOrden[a.k]-kOrden[b.k]);
+  const anios=[...new Set(lista.map(p=>p.y))];
+  document.getElementById("pubs").innerHTML=anios.map(y=>`<h3 class="pubs-year">${y}</h3><ul class="pubs">${
+    lista.filter(p=>p.y===y).map(p=>`<li><span class="k">${kLabel[p.k]}</span>${esc(p.a)}. <span class="t">${esc(p.t)}</span>. <em>${esc(p.v)}</em>.</li>`).join("")}</ul>`).join("");
+}
+renderPubs("all");
+document.querySelectorAll("#pub-filters button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#pub-filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  renderPubs(b.dataset.f);
+}));
+
 const investigadores=[
   ["Hugo Curti"],["Viviana Ferraggine"],["Mailen Gonzalez"],
   ["José Marone"],["José Massa"],["Paula Tristan"]];
@@ -339,8 +457,8 @@ const personas=list=>list.map(([n,r])=>{
 document.getElementById("investigadores").innerHTML=personas(investigadores);
 document.getElementById("becarios").innerHTML=personas(becarios);
 
-document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+document.querySelectorAll("#lineas .filters button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#lineas .filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   const f=b.dataset.f;
   document.querySelectorAll("#grid .card").forEach(c=>c.hidden=!(f==="all"||c.dataset.a===f));
 }));
