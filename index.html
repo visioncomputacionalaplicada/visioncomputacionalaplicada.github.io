@@ -76,6 +76,9 @@ section + section{border-top:1px solid var(--line)}
 .timeline ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .timeline ul li{color:var(--muted);font-size:.95rem}
 .timeline ul li strong{color:var(--ink);font-weight:600}
+.timeline ul ul{margin-top:6px;padding-left:18px;gap:4px}
+.timeline ul ul li{position:relative}
+.timeline ul ul li::before{content:"–";position:absolute;left:-14px;color:var(--accent)}
 .timeline cite{display:block;font-style:normal;font-size:.85rem;color:var(--muted);opacity:.85;margin-top:2px}
 @media (max-width:560px){
   .timeline::before{left:5px}
@@ -184,7 +187,8 @@ dialog button{position:fixed;top:14px;right:18px;font-size:2rem;line-height:1;ba
 
     <ol class="timeline">
       <li><div class="year">1994</div><ul>
-        <li>Inicio de la línea de procesamiento de imágenes y señales en la Facultad de Ciencias Exactas, UNICEN.</li>
+        <li>Inicio de la línea de procesamiento de imágenes y señales en la Facultad de Ciencias Exactas, UNICEN.
+          <ul><li>Proyecto «Bases de datos y procesamiento de señales».</li></ul></li>
       </ul></li>
       <li><div class="year">1997</div><ul>
         <li><strong>Proyecto Novartis-Syngenta.</strong> Detección de roya en cultivos de trigo a partir de imágenes satelitales.</li>
