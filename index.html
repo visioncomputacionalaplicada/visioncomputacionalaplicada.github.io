@@ -111,7 +111,8 @@ section + section{border-top:1px solid var(--line)}
 .news-item p{margin:.4em 0 0;color:var(--muted);font-size:.95rem}
 .news-empty{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;color:var(--muted)}
 @media (max-width:560px){.news-item{grid-template-columns:1fr;gap:6px}}
-.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:30px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.people-head{margin-top:30px;font-size:1.1rem}
 .person{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
 .avatar{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.9rem}
 .person small{display:block;color:var(--muted);font-size:.8rem}
@@ -272,7 +273,10 @@ dialog button{position:fixed;top:14px;right:18px;font-size:2rem;line-height:1;ba
 <section id="integrantes">
   <div class="wrap">
     <h2>Integrantes</h2>
-    <div class="people" id="people"></div>
+    <h3 class="people-head">Investigadores</h3>
+    <div class="people" id="investigadores"></div>
+    <h3 class="people-head">Becarios de doctorado CONICET</h3>
+    <div class="people" id="becarios"></div>
 
     <h3 style="margin-top:48px">Instituciones</h3>
     <ul class="logos">
@@ -324,13 +328,16 @@ document.getElementById("news").innerHTML=novedades.length
   ? novedades.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(n=>`<article class="news-item"><time datetime="${n.fecha}">${fmt(n.fecha)}</time><div><h3>${esc(n.titulo)}</h3>${n.texto?`<p>${esc(n.texto)}</p>`:""}${n.enlace?`<p><a href="${esc(n.enlace)}" target="_blank" rel="noopener">Ver más</a></p>`:""}</div></article>`).join("")
   : '<div class="news-empty">No hay novedades registradas.</div>';
 
-const people=[
-  ["Hugo Curti","Integrante"],["Viviana Ferraggine","Integrante"],["Mailen Gonzalez","Integrante"],
-  ["José Marone","Integrante"],["José Massa","Integrante"],["Paula Tristan","Integrante"],
-  ["Arnaldo Rubio Rivero","Becario"]];
-document.getElementById("people").innerHTML=people.map(([n,r])=>{
+const investigadores=[
+  ["Hugo Curti"],["Viviana Ferraggine"],["Mailen Gonzalez"],
+  ["José Marone"],["José Massa"],["Paula Tristan"]];
+const becarios=[
+  ["Arnaldo Rubio Rivero"],["Martino Ferraro"],["Alejandro Sala Crist","Externo"]];
+const personas=list=>list.map(([n,r])=>{
   const ini=n.split(" ").map(w=>w[0]).join("");
-  return `<div class="person"><span class="avatar">${ini}</span><div>${n}<small>${r}</small></div></div>`}).join("");
+  return `<div class="person"><span class="avatar">${ini}</span><div>${n}${r?`<small>${r}</small>`:""}</div></div>`}).join("");
+document.getElementById("investigadores").innerHTML=personas(investigadores);
+document.getElementById("becarios").innerHTML=personas(becarios);
 
 document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
